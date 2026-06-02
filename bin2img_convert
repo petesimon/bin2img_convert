@@ -1,0 +1,44 @@
+#!/bin/bash
+
+# convert bin image file made by Passmark ImageUSB into a raw img image file,
+# a raw img image file can be opened by 7zip, PowerIso and other software tools,
+# send email to pitabreadandroid@gmail.com to get help with this script,
+
+echo -e "$(basename $0) script to convert Passmark ImageUSB .bin to common raw .img image file\n"
+
+INFILE="$1"
+
+# check if input file is .bin
+if [[ "$INFILE" == *.bin ]]; then
+
+   # check if input file is larger than 512 bytes
+   if (( $(stat -c%s "$INFILE") > 512 )); then
+
+      # do the work
+      echo -e "The input file is $INFILE\n"
+      BASEOUTFILE=$(echo "$INFILE" | sed -r 's/\.[a-zA-Z0-9]{3}$//')
+      OUTFILE="${BASEOUTFILE}.img"
+      echo -e "The output file is $OUTFILE\n"
+      echo -e "Now converting the bin to img ...\n"
+      dd bs=512 skip=1 if="$INFILE" of="$OUTFILE" status=progress conv=noerror
+      sleep 1
+      echo -e "\nConversion finished. Verify the file $OUTFILE with 7zip, DiskGenius or PowerIso"
+      echo -e "\nEXAMPLE:  7z l $OUTFILE"
+
+     else
+
+      # exit if bin file is smaller than 512 bytes
+      echo -e "file $INFILE is smaller than 512 bytes. Exiting ..."
+      exit 1
+
+   fi
+
+   else
+
+    # exit if input file is not .bin
+    echo -e "The input file type is not .bin"
+    echo -e "Provide a valid .bin image file\n"
+    echo -e "EXAMPLE:  $(basename $0) file.bin"
+    exit 1
+
+fi
